@@ -89,7 +89,7 @@ function placeOnGrid(){
 }
 const player=()=>karts[0];
 const lapOf=k=>clamp(Math.floor(Math.max(k.prog,0)/N)+1,1,LAPS);
-const rankOf=k=>1+karts.filter(o=>o!==k&&o.prog>k.prog).length;
+const rankOf=k=>k.finished?finishOrder.indexOf(k)+1:finishOrder.length+1+karts.filter(o=>o!==k&&!o.finished&&o.prog>k.prog).length;
 const ordinal=n=>n+(['th','st','nd','rd'][n%10>3||(n>10&&n<14)?0:n%10]);
 
 /* ---------- input ---------- */
@@ -172,7 +172,7 @@ function step(dt){
         vy:-Math.sin(k.ang)*70-16,life:0.45,t:0,color:'#dfe7ee',r:4+rnd()*4});
     if(countT<=0){state='race';goFlash=0.9;}}
   if(state==='race'||state==='finished'){
-    if(state==='race')raceT+=dt;
+    raceT+=dt;
     for(const k of karts){
       k.boostT=Math.max(0,k.boostT-dt);k.shieldT=Math.max(0,k.shieldT-dt);k.spinT=Math.max(0,k.spinT-dt);
       if(k.you&&state==='race')drivePlayer(k,dt);else driveAI(k,dt);
@@ -484,12 +484,12 @@ function pose(idx,lane,speed,item){
 function setupScene(name){
   placeOnGrid();
   if(name==='grid'){state='count';countT=2.4;const c=at(-26,0);cam={x:c.x+40,y:c.y-70,z:0.8};}
-  if(name==='race'){state='race';raceT=74.6;
+  if(name==='race'){state='race';raceT=14.6;
     const spots=[[92,-40],[118,38],[112,-6],[82,52],[74,-54],[64,10],[54,-30],[44,44]];
     karts.forEach((k,i)=>pose(N+spots[i][0],spots[i][1],520)(k));   // lap 2
     pose(N+92,-40,545,'TURBO')(player());
     cam={x:player().x+120,y:player().y-40,z:0.95};}
-  if(name==='boost'){state='race';raceT=118.3;
+  if(name==='boost'){state='race';raceT=24.3;
     const spots=[[318,-30],[344,-48],[336,44],[300,-14],[286,40],[272,-56],[258,8],[244,-34]];
     karts.forEach((k,i)=>pose(2*N+spots[i][0],spots[i][1],540)(k)); // lap 3
     const p=player();pose(2*N+318,-30,760,'SHIELD')(p);p.boostT=1.2;p.steer=0.5;
@@ -498,11 +498,11 @@ function setupScene(name){
       y:p.y-Math.sin(p.ang)*(36+i*7)+(rnd()-0.5)*26,vx:0,vy:0,life:9,t:i*0.02,
       color:i%2?'#ff8500':'#ffd166',r:9-i*0.22});
     cam={x:p.x+90,y:p.y,z:0.98};}
-  if(name==='finish'){state='finished';raceT=171.4;
+  if(name==='finish'){state='finished';raceT=35.4;
     const spots=[[6,-16],[-26,42],[-58,-44],[-96,18],[-134,-20],[-176,48],[-220,-38],[-268,10]];
     karts.forEach((k,i)=>{pose(spots[i][0],spots[i][1],430)(k);
-      k.prog=LAPS*N+spots[i][0];k.finished=171.4+i*2.7;});
-    finishOrder=[...karts];player().item=null;
+      k.prog=LAPS*N+spots[i][0];});
+    player().finished=35.4;finishOrder=[player()];player().item=null;
     confetti(player().x,player().y);
     cam={x:player().x+60,y:player().y-30,z:0.9};}
 }
